@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EkoLab: Simulator Permintaan & Penawaran SMA Kelas X</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tab-active {
+            border-bottom: 3px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 700;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- NAVIGATION HEADER -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <!-- Logo & Title with School Identity -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-indigo-200 shrink-0">
+                        <i class="fa-solid fa-chart-line text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xl font-extrabold bg-gradient-to-r from-indigo-700 via-indigo-600 to-emerald-600 bg-clip-text text-transparent">EkoLab</span>
+                            <span class="text-xs font-bold px-2.5 py-0.5 bg-indigo-100 text-indigo-800 rounded-full border border-indigo-200">
+                                <i class="fa-solid fa-school text-[10px] mr-1"></i> SMAN 8 SINJAI
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium mt-0.5">
+                            Ekonomi Kelas X <span class="mx-1">•</span> Guru Pengampu: <b class="text-slate-700">Reski Rahayu Nengsi, S.Pd.</b>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs (Desktop) -->
+                <nav class="hidden lg:flex space-x-6 h-full items-center text-sm font-medium text-slate-600">
+                    <button onclick="switchTab('konsep')" id="nav-konsep" class="tab-btn tab-active h-full flex items-center gap-2 px-1">
+                        <i class="fa-solid fa-book-open text-xs"></i> 1. Konsep Dasar
+                    </button>
+                    <button onclick="switchTab('simulasi')" id="nav-simulasi" class="tab-btn h-full flex items-center gap-2 px-1">
+                        <i class="fa-solid fa-sliders text-xs"></i> 2. Lab Grafik Pasar
+                    </button>
+                    <button onclick="switchTab('studi-kasus')" id="nav-studi-kasus" class="tab-btn h-full flex items-center gap-2 px-1">
+                        <i class="fa-solid fa-diagram-project text-xs"></i> 3. Studi Kasus HOTS
+                    </button>
+                    <button onclick="switchTab('kuis-refleksi')" id="nav-kuis-refleksi" class="tab-btn h-full flex items-center gap-2 px-1">
+                        <i class="fa-solid fa-brain text-xs"></i> 4. Evaluasi & Refleksi
+                    </button>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchTab('konsep'); toggleMobileMenu();" class="w-full text-left py-2 px-3 rounded-lg hover:bg-indigo-50 text-slate-700 font-medium">1. Konsep Dasar</button>
+            <button onclick="switchTab('simulasi'); toggleMobileMenu();" class="w-full text-left py-2 px-3 rounded-lg hover:bg-indigo-50 text-slate-700 font-medium">2. Lab Grafik Pasar</button>
+            <button onclick="switchTab('studi-kasus'); toggleMobileMenu();" class="w-full text-left py-2 px-3 rounded-lg hover:bg-indigo-50 text-slate-700 font-medium">3. Studi Kasus HOTS</button>
+            <button onclick="switchTab('kuis-refleksi'); toggleMobileMenu();" class="w-full text-left py-2 px-3 rounded-lg hover:bg-indigo-50 text-slate-700 font-medium">4. Evaluasi & Refleksi</button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- ========================================== -->
+        <!-- FASE 1: MINDFUL & CONCEPTUAL LEARNING -->
+        <!-- ========================================== -->
+        <section id="tab-konsep" class="space-y-8">
+            <!-- Header Banner -->
+            <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-emerald-500/20 rounded-full blur-3xl"></div>
+                <div class="relative z-10 max-w-4xl space-y-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="inline-block px-3 py-1 bg-indigo-500/30 backdrop-blur-md rounded-full text-xs font-semibold uppercase tracking-wider text-indigo-200 border border-indigo-400/30">
+                            Fase 1: Mindful Learning
+                        </span>
+                        <span class="inline-block px-3 py-1 bg-emerald-500/20 backdrop-blur-md rounded-full text-xs font-semibold uppercase tracking-wider text-emerald-300 border border-emerald-400/30">
+                            SMAN 8 SINJAI
+                        </span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                        Dinamika Permintaan, Penawaran & Keseimbangan Pasar
+                    </h1>
+                    <p class="text-indigo-100/90 text-sm leading-relaxed">
+                        Selamat datang di Laboratorium Interaktif Ekonomi Kelas X <b>SMAN 8 SINJAI</b> bersama Ibu <b>Reski Rahayu Nengsi, S.Pd.</b> Pelajari faktor-faktor pembentuk harga pasar melalui metode Pembelajaran Mendalam (*Deep Learning*) dengan prinsip <i class="text-emerald-300 font-semibold">Ceteris Paribus</i>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Interaktif: Hukum Permintaan vs Penawaran -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Permintaan (Demand) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">
+                                D
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg">Hukum Permintaan</h3>
+                                <p class="text-xs text-slate-500">Sudut Pandang Konsumen / Pembeli</p>
+                            </div>
+                        </div>
+                        <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full font-bold">Berbanding Terbalik (-)</span>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                        <p class="text-sm font-semibold text-slate-700">
+                            "Jika Harga ($P$) <i class="fa-solid fa-arrow-up text-rose-500"></i> NAIK, maka Jumlah Permintaan ($Qd$) <i class="fa-solid fa-arrow-down text-rose-500"></i> TURUN."
+                        </p>
+                        <p class="text-sm font-semibold text-slate-700">
+                            "Jika Harga ($P$) <i class="fa-solid fa-arrow-down text-emerald-500"></i> TURUN, maka Jumlah Permintaan ($Qd$) <i class="fa-solid fa-arrow-up text-emerald-500"></i> NAIK."
+                        </p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">Faktor Pergeseran Kurva D (Non-Harga):</h4>
+                        <ul class="text-xs text-slate-600 space-y-1.5">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> <b>Pendapatan Masyarakat:</b> Makin tinggi, permintaan naik (menggeser D ke kanan).</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> <b>Selera / Tren:</b> Produk viral meningkatkan permintaan.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> <b>Harga Barang Substitusi:</b> Harga kopi naik $\rightarrow$ Permintaan teh naik.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-blue-500"></i> <b>Ekspektasi Masa Depan:</b> Isu kelangkaan besok memicu aksi borong hari ini.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Penawaran (Supply) -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg">
+                                S
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-lg">Hukum Penawaran</h3>
+                                <p class="text-xs text-slate-500">Sudut Pandang Produsen / Penjual</p>
+                            </div>
+                        </div>
+                        <span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full font-bold">Berbanding Lurus (+)</span>
+                    </div>
+
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
+                        <p class="text-sm font-semibold text-slate-700">
+                            "Jika Harga ($P$) <i class="fa-solid fa-arrow-up text-emerald-500"></i> NAIK, maka Jumlah Penawaran ($Qs$) <i class="fa-solid fa-arrow-up text-emerald-500"></i> NAIK."
+                        </p>
+                        <p class="text-sm font-semibold text-slate-700">
+                            "Jika Harga ($P$) <i class="fa-solid fa-arrow-down text-rose-500"></i> TURUN, maka Jumlah Penawaran ($Qs$) <i class="fa-solid fa-arrow-down text-rose-500"></i> TURUN."
+                        </p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase text-slate-400 tracking-wider mb-2">Faktor Pergeseran Kurva S (Non-Harga):</h4>
+                        <ul class="text-xs text-slate-600 space-y-1.5">
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> <b>Biaya Produksi:</b> Harga bahan baku naik $\rightarrow$ penawaran turun (S ke kiri).</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> <b>Kemajuan Teknologi:</b> Mesin canggih membuat penawaran naik (S ke kanan).</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> <b>Subsidi Pemerintah:</b> Subsidi menurunkan biaya $\rightarrow$ penawaran bertambah.</li>
+                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500"></i> <b>Jumlah Produsen:</b> Makin banyak penjual, total penawaran pasar meningkat.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Edukasi: Pergerakan vs Pergeseran Kurva -->
+            <div class="bg-indigo-950 text-indigo-100 p-6 rounded-2xl border border-indigo-800 space-y-3">
+                <div class="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-lightbulb"></i> Poin Penting Metakognitif
+                </div>
+                <h3 class="text-lg font-bold text-white">Bedakan "Pergerakan Sepanjang Kurva" vs "Pergeseran Kurva"!</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-indigo-200 pt-2">
+                    <div class="bg-indigo-900/50 p-3.5 rounded-xl border border-indigo-700/50">
+                        <strong class="text-white block mb-1">1. Pergerakan Sepanjang Kurva (Movement along curve):</strong>
+                        Hanya disebabkan oleh <u>perubahan HARGA barang itu sendiri ($P$)</u>. Kurva tidak berpindah posisi.
+                    </div>
+                    <div class="bg-indigo-900/50 p-3.5 rounded-xl border border-indigo-700/50">
+                        <strong class="text-white block mb-1">2. Pergeseran Kurva (Shift of curve):</strong>
+                        Disebabkan oleh <u>faktor NON-HARGA</u> (selera, pendapatan, teknologi, biaya produksi). Seluruh garis kurva bergeser ke kanan atau kiri.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- FASE 2: MEANINGFUL LEARNING - LAB SIMULASI -->
+        <!-- ========================================== -->
+        <section id="tab-simulasi" class="hidden space-y-8">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+                <!-- Header Lab -->
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center pb-4 border-b border-slate-200 gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-indigo-600"></i> Laboratorium Simulasi Pasar & Keseimbangan
+                        </h2>
+                        <p class="text-slate-600 text-sm mt-1">Uji eksperimen perubahan harga dan pergeseran kurva secara *real-time*.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="applyPreset('normal')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">Kondisi Normal</button>
+                        <button onclick="applyPreset('lebaran')" class="px-3 py-1.5 bg-blue-100 hover:bg-blue-200 text-blue-800 text-xs font-semibold rounded-lg transition"><i class="fa-solid fa-basket-shopping mr-1"></i> Tren Lebaran (D Naik)</button>
+                        <button onclick="applyPreset('gagal-panen')" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-semibold rounded-lg transition"><i class="fa-solid fa-cloud-sun-rain mr-1"></i> Gagal Panen (S Turun)</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Control Sliders -->
+                    <div class="lg:col-span-5 space-y-6 bg-slate-50 p-6 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2 text-sm uppercase tracking-wider text-indigo-900">
+                            <i class="fa-solid fa-gears text-indigo-600"></i> Panel Kontrol Variabel Pasar
+                        </h3>
+
+                        <!-- Price Control Slider -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center text-xs font-bold">
+                                <label for="priceSlider" class="text-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-tag text-indigo-600"></i> Harga Pasar Saat Ini ($P$)
+                                </label>
+                                <span id="priceValDisplay" class="bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-md">Rp 15.000</span>
+                            </div>
+                            <input type="range" id="priceSlider" min="5000" max="25000" value="15000" step="1000" oninput="updateLabSimulation()" class="w-full accent-indigo-600 cursor-pointer">
+                            <p class="text-[11px] text-slate-500">Mempengaruhi pergerakan sepanjang kurva Permintaan ($Qd$) & Penawaran ($Qs$).</p>
+                        </div>
+
+                        <!-- Demand Shift Slider -->
+                        <div class="space-y-2 pt-2 border-t border-slate-200">
+                            <div class="flex justify-between items-center text-xs font-bold">
+                                <label for="demandShiftSlider" class="text-blue-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-users-rays text-xs"></i> Pergeseran Permintaan ($D$)
+                                </label>
+                                <span id="demandShiftDisplay" class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md">Normal (0)</span>
+                            </div>
+                            <input type="range" id="demandShiftSlider" min="-50" max="50" value="0" step="10" oninput="updateLabSimulation()" class="w-full accent-blue-600 cursor-pointer">
+                            <p class="text-[11px] text-slate-500">Kiri = Pendapatan/selera turun. Kanan = Pendapatan/selera naik.</p>
+                        </div>
+
+                        <!-- Supply Shift Slider -->
+                        <div class="space-y-2 pt-2 border-t border-slate-200">
+                            <div class="flex justify-between items-center text-xs font-bold">
+                                <label for="supplyShiftSlider" class="text-emerald-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-industry text-xs"></i> Pergeseran Penawaran ($S$)
+                                </label>
+                                <span id="supplyShiftDisplay" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">Normal (0)</span>
+                            </div>
+                            <input type="range" id="supplyShiftSlider" min="-50" max="50" value="0" step="10" oninput="updateLabSimulation()" class="w-full accent-emerald-600 cursor-pointer">
+                            <p class="text-[11px] text-slate-500">Kiri = Bencana/biaya naik. Kanan = Teknologi canggih/subsidi.</p>
+                        </div>
+
+                        <!-- Real-time Status Card -->
+                        <div id="marketStatusCard" class="p-4 rounded-xl border space-y-2 transition">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Status Pasar saat Ini:</span>
+                                <span id="marketStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Keseimbangan (Ekuilibrium)</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 text-xs pt-1">
+                                <div>Permintaan ($Qd$): <b id="qdDisplay" class="text-blue-700">50 unit</b></div>
+                                <div>Penawaran ($Qs$): <b id="qsDisplay" class="text-emerald-700">50 unit</b></div>
+                            </div>
+                            <div class="text-xs pt-2 border-t border-slate-200/60 font-semibold text-slate-700">
+                                Titik Ekuilibrium: <span id="eqDisplay" class="text-indigo-700 font-extrabold">Pe = Rp 15.000, Qe = 50 unit</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chart Canvas -->
+                    <div class="lg:col-span-7 flex flex-col">
+                        <div class="relative w-full h-[360px] sm:h-[420px] bg-white p-4 rounded-xl border border-slate-200 shadow-inner">
+                            <canvas id="marketLabChart"></canvas>
+                        </div>
+                        <div id="labExplanationBox" class="mt-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 leading-relaxed">
+                            <i class="fa-solid fa-circle-info text-indigo-600 mr-1"></i>
+                            <b>Analisis Grafik:</b> Pasar berada dalam kondisi keseimbangan optimal. Jumlah barang yang ingin dibeli konsumen persis sama dengan jumlah barang yang ditawarkan produsen pada harga Rp 15.000.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- FASE 3: JOYFUL & REFLECTIVE LEARNING -->
+        <!-- ========================================== -->
+
+        <!-- TAB 3: STUDI KASUS HOTS (DECISION TREE) -->
+        <section id="tab-studi-kasus" class="hidden space-y-8">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+                <div class="pb-4 border-b border-slate-200">
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-indigo-600"></i> Studi Kasus Kontekstual & HOTS
+                    </h2>
+                    <p class="text-slate-600 text-sm mt-1">Uji kemampuan pemecahan masalah ekonomi nyata di Indonesia melalui percabangan keputusan.</p>
+                </div>
+
+                <!-- Scenario Selector Tabs -->
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="loadScenario(1)" id="scen-btn-1" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition shadow-sm">
+                        Kasus 1: Lonjakan Harga Cabai
+                    </button>
+                    <button onclick="loadScenario(2)" id="scen-btn-2" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Kasus 2: Booming Sepatu Lokal
+                    </button>
+                    <button onclick="loadScenario(3)" id="scen-btn-3" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                        Kasus 3: Penyesuaian Harga BBM
+                    </button>
+                </div>
+
+                <!-- Main Scenario Interactive Box -->
+                <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-2xl p-6 sm:p-8 space-y-6 shadow-lg">
+                    <div class="flex items-center justify-between">
+                        <span id="scenCategory" class="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-700">
+                            Fenomena Musiman & Iklim
+                        </span>
+                        <span id="scenStep" class="text-xs text-slate-400">Pertanyaan 1 dari 2</span>
+                    </div>
+
+                    <div id="scenContent" class="space-y-4">
+                        <h3 id="scenTitle" class="text-xl sm:text-2xl font-bold text-white">
+                            Fenomena Gagal Panen Cabai & Jelang Hari Raya
+                        </h3>
+                        <p id="scenDesc" class="text-slate-300 text-sm leading-relaxed">
+                            Jelang Hari Raya Idul Fitri, permintaan masyarakat akan cabai merah melonjak tinggi. Namun di saat yang sama, cuaca ekstrem El Nino menyebabkan banyak perkebunan cabai di Jawa dan Sumatra mengalami gagal panen parah. Apakah pergeseran kurva yang terjadi di pasar cabai?
+                        </p>
+
+                        <!-- Decision Buttons -->
+                        <div id="scenOptions" class="pt-4 space-y-3">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Result / Explanation Box -->
+                    <div id="scenFeedback" class="hidden p-5 rounded-xl border bg-slate-800/90 space-y-3">
+                        <div class="flex items-center gap-2 font-bold text-emerald-400">
+                            <i class="fa-solid fa-circle-check text-lg"></i>
+                            <span id="feedbackTitle">Analisis Tepat!</span>
+                        </div>
+                        <p id="feedbackText" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                        <div class="pt-2 flex justify-end">
+                            <button onclick="resetCurrentScenario()" class="px-4 py-2 bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-xs rounded-lg transition">
+                                <i class="fa-solid fa-rotate-left mr-1"></i> Ulangi Skenario
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: KUIS EVALUASI HOTS & REFLEKSI METAKOGNITIF -->
+        <section id="tab-kuis-refleksi" class="hidden space-y-8">
+            <!-- Evaluasi HOTS 5 Soal -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-6">
+                <div class="pb-4 border-b border-slate-200 flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-brain text-indigo-600"></i> Evaluasi HOTS (5 Soal Penalaran)
+                        </h2>
+                        <p class="text-slate-600 text-sm mt-1">Uji tingkat pemahaman konseptual dan analisis grafikmu.</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-slate-500 font-semibold block">Skor Evaluasi</span>
+                        <span id="quizScoreText" class="text-2xl font-extrabold text-indigo-600">0 / 100</span>
+                    </div>
+                </div>
+
+                <div id="quizContainer" class="space-y-6">
+                    <!-- Dynamic Quiz Content -->
+                </div>
+            </div>
+
+            <!-- Jurnal Refleksi Metakognitif -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-6 sm:p-8 text-white space-y-6 shadow-md border border-indigo-800">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-bold text-lg">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Jurnal Refleksi Metakognitif Siswa</h3>
+                        <p class="text-xs text-indigo-200">Refleksikan makna pembelajaran ekonomi hari ini untuk kehidupan sehari-harimu.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 text-xs sm:text-sm">
+                    <div class="space-y-1.5">
+                        <label class="font-bold text-indigo-200">1. Nama Lengkap & Kelas:</label>
+                        <input type="text" id="studentName" placeholder="Contoh: Budi Santoso - X IPA 2" class="w-full bg-slate-800 text-white px-4 py-2.5 rounded-xl border border-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="font-bold text-indigo-200">2. Apa pemahaman baru paling berkesan yang kamu dapatkan hari ini tentang Permintaan & Penawaran?</label>
+                        <textarea id="ref1" rows="3" placeholder="Tuliskan jawabanmu di sini..." class="w-full bg-slate-800 text-white p-3 rounded-xl border border-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="font-bold text-indigo-200">3. Bagaimana kamu akan menerapkan pemahaman tentang faktor harga dan kelangkaan ini saat membuat keputusan belanja pribadi?</label>
+                        <textarea id="ref2" rows="3" placeholder="Tuliskan analisis tindakanmu di sini..." class="w-full bg-slate-800 text-white p-3 rounded-xl border border-slate-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap justify-between items-center pt-2 gap-3">
+                        <span id="saveNotify" class="text-xs text-emerald-400 font-bold hidden"><i class="fa-solid fa-check-circle"></i> Refleksi berhasil disalin ke clipboard!</span>
+                        <div class="flex gap-3">
+                            <button onclick="copyReflection()" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl transition flex items-center gap-2 text-xs">
+                                <i class="fa-solid fa-copy"></i> Salin Rangkuman Refleksi SMAN 8 SINJAI
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-slate-500 text-xs">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-graduation-cap text-indigo-600"></i>
+                <span><b>EkoLab</b> &copy; 2026 - <b>SMAN 8 SINJAI</b> | Pengampu: <b>Reski Rahayu Nengsi, S.Pd.</b></span>
+            </div>
+            <div>
+                <span>Materi Ekonomi Kelas X: Permintaan, Penawaran & Pasar</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // ==========================================
+        // SYSTEM NAVIGATION TABS
+        // ==========================================
+        function switchTab(tabId) {
+            const tabs = ['konsep', 'simulasi', 'studi-kasus', 'kuis-refleksi'];
+            tabs.forEach(id => {
+                const section = document.getElementById(`tab-${id}`);
+                const navBtn = document.getElementById(`nav-${id}`);
+                if (id === tabId) {
+                    section.classList.remove('hidden');
+                    if (navBtn) navBtn.classList.add('tab-active');
+                } else {
+                    section.classList.add('hidden');
+                    if (navBtn) navBtn.classList.remove('tab-active');
+                }
+            });
+
+            if (tabId === 'simulasi' && marketChart) {
+                setTimeout(() => marketChart.resize(), 100);
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // FASE 2: LAB SIMULASI GRAFIK PASAR (CHART.JS)
+        // ==========================================
+        let marketChart = null;
+
+        function initMarketChart() {
+            const ctx = document.getElementById('marketLabChart').getContext('2d');
+            
+            // X-axis quantities: 10, 20, 30, 40, 50, 60, 70, 80, 90
+            marketChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [10, 20, 30, 40, 50, 60, 70, 80, 90],
+                    datasets: [
+                        {
+                            label: 'Kurva Permintaan (D)',
+                            data: [25000, 22500, 20000, 17500, 15000, 12500, 10000, 7500, 5000],
+                            borderColor: '#2563eb',
+                            backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                            borderWidth: 3,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#2563eb',
+                            tension: 0
+                        },
+                        {
+                            label: 'Kurva Penawaran (S)',
+                            data: [5000, 7500, 10000, 12500, 15000, 17500, 20000, 22500, 25000],
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                            borderWidth: 3,
+                            pointRadius: 4,
+                            pointBackgroundColor: '#059669',
+                            tension: 0
+                        },
+                        {
+                            label: 'Harga Pasar Saat Ini (P)',
+                            data: [15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000, 15000],
+                            borderColor: '#4338ca',
+                            borderWidth: 2,
+                            borderDash: [6, 6],
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 300 },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': Rp ' + context.parsed.y.toLocaleString('id-ID');
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'Jumlah Kuantitas Barang (Q)', font: { weight: 'bold' } } 
+                        },
+                        y: { 
+                            title: { display: true, text: 'Harga per Unit (P dalam Rp)', font: { weight: 'bold' } },
+                            min: 0,
+                            max: 30000,
+                            ticks: { callback: v => 'Rp ' + (v/1000) + 'rb' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateLabSimulation() {
+            const currentP = parseInt(document.getElementById('priceSlider').value);
+            const dShift = parseInt(document.getElementById('demandShiftSlider').value);
+            const sShift = parseInt(document.getElementById('supplyShiftSlider').value);
+
+            // Display text updating
+            document.getElementById('priceValDisplay').innerText = 'Rp ' + currentP.toLocaleString('id-ID');
+            document.getElementById('demandShiftDisplay').innerText = dShift === 0 ? 'Normal (0)' : (dShift > 0 ? `+${dShift} (Kanan)` : `${dShift} (Kiri)`);
+            document.getElementById('supplyShiftDisplay').innerText = sShift === 0 ? 'Normal (0)' : (sShift > 0 ? `+${sShift} (Kanan)` : `${sShift} (Kiri)`);
+
+            // Linear equation base:
+            // Base D: P = 27500 - 250*Q  => Q_d = (27500 - P) / 250
+            // Base S: P = 2500 + 250*Q   => Q_s = (P - 2500) / 250
+            
+            // Apply Shifts (Shift right means more quantity for same price)
+            // Modified Q_d = ((27500 - P) / 250) + dShift
+            // Modified Q_s = ((P - 2500) / 250) + sShift
+
+            const newDemandCurve = [10, 20, 30, 40, 50, 60, 70, 80, 90].map(q => Math.max(0, 27500 - 250 * (q - dShift)));
+            const newSupplyCurve = [10, 20, 30, 40, 50, 60, 70, 80, 90].map(q => Math.max(0, 2500 + 250 * (q - sShift)));
+
+            marketChart.data.datasets[0].data = newDemandCurve;
+            marketChart.data.datasets[1].data = newSupplyCurve;
+            marketChart.data.datasets[2].data = Array(9).fill(currentP);
+            marketChart.update();
+
+            // Calculate Qd and Qs at currentP
+            let qd = Math.round(((27500 - currentP) / 250) + dShift);
+            let qs = Math.round(((currentP - 2500) / 250) + sShift);
+
+            qd = Math.max(0, qd);
+            qs = Math.max(0, qs);
+
+            document.getElementById('qdDisplay').innerText = qd + ' unit';
+            document.getElementById('qsDisplay').innerText = qs + ' unit';
+
+            // Equilibrium Calculation (Qd = Qs)
+            // ((27500 - Pe)/250) + dShift = ((Pe - 2500)/250) + sShift
+            // 27500 - Pe + 250*dShift = Pe - 2500 + 250*sShift
+            // 2*Pe = 30000 + 250*(dShift - sShift)
+            // Pe = 15000 + 125*(dShift - sShift)
+            const pe = 15000 + 125 * (dShift - sShift);
+            const qe = Math.round(((pe - 2500) / 250) + sShift);
+
+            document.getElementById('eqDisplay').innerText = `Pe = Rp ${pe.toLocaleString('id-ID')}, Qe = ${qe} unit`;
+
+            // Status Badge & Explanation Logic
+            const statusCard = document.getElementById('marketStatusCard');
+            const statusBadge = document.getElementById('marketStatusBadge');
+            const expBox = document.getElementById('labExplanationBox');
+
+            if (currentP > pe) {
+                const excessS = qs - qd;
+                statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800";
+                statusBadge.innerText = `Excess Supply / Surplus (+${excessS} unit)`;
+                statusCard.className = "p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2 transition";
+                expBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> <b>Terjadi Surplus Pasar:</b> Pada harga Rp ${currentP.toLocaleString('id-ID')}, produsen menawarkan ${qs} unit tetapi konsumen hanya bersedia membeli ${qd} unit. Barang menumpuk di gudang, menekan penjual untuk menurunkan harga menuju titik keseimbangan.`;
+            } else if (currentP < pe) {
+                const excessD = qd - qs;
+                statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800";
+                statusBadge.innerText = `Excess Demand / Kelangkaan (+${excessD} unit)`;
+                statusCard.className = "p-4 rounded-xl border border-rose-200 bg-rose-50/40 space-y-2 transition";
+                expBox.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-600 mr-1"></i> <b>Terjadi Kelangkaan (Shortage):</b> Harga Rp ${currentP.toLocaleString('id-ID')} terlalu murah! Konsumen berebut membeli ${qd} unit, namun penjual hanya menyediakan ${qs} unit. Persaingan antar pembeli memicu kenaikan harga kembali ke titik ekuilibrium.`;
+            } else {
+                statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800";
+                statusBadge.innerText = "Keseimbangan (Ekuilibrium)";
+                statusCard.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50/40 space-y-2 transition";
+                expBox.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> <b>Pasar Ekuilibrium:</b> Pada harga Rp ${currentP.toLocaleString('id-ID')}, jumlah barang yang diminta (${qd} unit) persis sama dengan jumlah barang yang ditawarkan (${qs} unit). Tidak ada dorongan perubahan harga.`;
+            }
+        }
+
+        function applyPreset(type) {
+            const pSlider = document.getElementById('priceSlider');
+            const dSlider = document.getElementById('demandShiftSlider');
+            const sSlider = document.getElementById('supplyShiftSlider');
+
+            if (type === 'normal') {
+                pSlider.value = 15000; dSlider.value = 0; sSlider.value = 0;
+            } else if (type === 'lebaran') {
+                pSlider.value = 20000; dSlider.value = 30; sSlider.value = 0;
+            } else if (type === 'gagal-panen') {
+                pSlider.value = 18000; dSlider.value = 0; sSlider.value = -30;
+            }
+            updateLabSimulation();
+        }
+
+        // ==========================================
+        // FASE 3: STUDI KASUS HOTS & PERCABANGAN
+        // ==========================================
+        const scenariosData = {
+            1: {
+                category: "Fenomena Iklim & Musiman",
+                title: "Lonjakan Harga Cabai Merah saat Jelang Lebaran & Cuaca Ekstrem",
+                desc: "Jelang Idul Fitri, konsumsi masyarakat meningkat pesat (Permintaan Naik). Namun bencana banjir merusak 40% lahan panen cabai (Penawaran Turun). Bagaimana analisis pergeseran kurva dan dampak keseimbangan harga di pasar cabai?",
+                options: [
+                    {
+                        text: "Kurva Permintaan bergeser ke Kanan & Kurva Penawaran bergeser ke Kiri. Harga Ekuilibrium melonjak sangat tinggi.",
+                        isCorrect: true,
+                        feedback: "<b>Sangat Tepat!</b> Lonjakan permintaan (faktor selera/musim) menggeser kurva D ke kanan. Bencana panen (faktor biaya/produksi) menggeser kurva S ke kiri. Kombinasi ini melipatgandakan kenaikan harga ekuilibrium cabai di pasar."
+                    },
+                    {
+                        text: "Kurva Permintaan bergeser ke Kiri & Kurva Penawaran bergeser ke Kanan. Harga cabai di pasar menjadi sangat murah.",
+                        isCorrect: false,
+                        feedback: "<b>Kurang Tepat.</b> Bencana alam mengurangi stok barang (S bergeser ke Kiri, bukan ke Kanan). Musim Lebaran meningkatkan antusiasme belanja (D bergeser ke Kanan)."
+                    },
+                    {
+                        text: "Hanya terjadi pergerakan di sepanjang kurva karena harga cabai diatur secara mutlak oleh tengkulak.",
+                        isCorrect: false,
+                        feedback: "<b>Kurang Tepat.</b> Faktor cuaca dan musim adalah variabel non-harga. Oleh karena itu, kurva mengalami pergeseran (shift), bukan sekadar pergerakan sepanjang garis."
+                    }
+                ]
+            },
+            2: {
+                category: "Tren & Inovasi Lokal",
+                title: "Booming Brand Sepatu Sneaker Lokal Indonesia",
+                desc: "Sebuah brand sepatu lokal meluncurkan teknologi insul sepatu ramah lingkungan serta mendapat endorsement dari presiden. Pembeli mengantre panjang di toko. Apa efeknya terhadap pasar sepatu lokal?",
+                options: [
+                    {
+                        text: "Selera konsumen naik menggeser Kurva Permintaan ke Kanan. Harga & Kuantitas Ekuilibrium meningkat.",
+                        isCorrect: true,
+                        feedback: "<b>Analisis Brilian!</b> Tren kepopuleran dan kebanggaan produk lokal meningkatkan preferensi/selera konsumen, menggeser kurva D ke kanan. Produsen menikmati peningkatan harga dan volume penjualan."
+                    },
+                    {
+                        text: "Biaya produksi membengkak sehingga Kurva Penawaran bergeser ke Kanan dan harga sepatu menjadi gratis.",
+                        isCorrect: false,
+                        feedback: "<b>Kurang Tepat.</b> Jika biaya naik, penawaran berkurang (S ke Kiri). Selain itu, perubahan pada preferensi pembeli memengaruhi sisi Permintaan (D)."
+                    }
+                ]
+            },
+            3: {
+                category: "Kebijakan Pemerintah",
+                title: "Pemberian Subsidi Biaya Listrik Bagi Industri Manufaktur",
+                desc: "Pemerintah memberikan subsidi tarif listrik bagi pabrik-pabrik tekstil dalam negeri agar mampu bersaing dengan barang impor. Bagaimana dampak ekonomi jangka panjangnya?",
+                options: [
+                    {
+                        text: "Subsidi menurunkan biaya produksi, menggeser Kurva Penawaran (S) ke Kanan. Harga produk tekstil turun dan lebih terjangkau.",
+                        isCorrect: true,
+                        feedback: "<b>Tepat Sekali!</b> Subsidi menurunkan beban biaya produsen. Hal ini memotivasi pabrik menghasilkan lebih banyak barang pada tingkat harga yang sama (S bergeser ke Kanan), menurunkan harga ekuilibrium bagi konsumen."
+                    },
+                    {
+                        text: "Subsidi menyebabkan konsumen tidak lagi membutuhkan pakaian sehingga kurva D hilang.",
+                        isCorrect: false,
+                        feedback: "<b>Kurang Tepat.</b> Subsidi ditujukan kepada produsen (sisi Penawaran), bukan menghilangkan kebutuhan konsumsi masyarakat."
+                    }
+                ]
+            }
+        };
+
+        let currentScenarioId = 1;
+
+        function loadScenario(id) {
+            currentScenarioId = id;
+            [1, 2, 3].forEach(i => {
+                const btn = document.getElementById(`scen-btn-${i}`);
+                if (i === id) {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition shadow-sm";
+                } else {
+                    btn.className = "px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+                }
+            });
+
+            const data = scenariosData[id];
+            document.getElementById('scenCategory').innerText = data.category;
+            document.getElementById('scenTitle').innerText = data.title;
+            document.getElementById('scenDesc').innerText = data.desc;
+
+            const optsDiv = document.getElementById('scenOptions');
+            optsDiv.innerHTML = '';
+            document.getElementById('scenFeedback').classList.add('hidden');
+
+            data.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-slate-800 hover:bg-indigo-900 border border-slate-700 hover:border-indigo-500 text-xs sm:text-sm font-medium text-slate-100 transition duration-200 flex items-start justify-between gap-3 group";
+                btn.innerHTML = `
+                    <span><b>${String.fromCharCode(65 + idx)}.</b> ${opt.text}</span>
+                    <i class="fa-solid fa-chevron-right text-xs mt-1 text-slate-500 group-hover:text-emerald-400 transition"></i>
+                `;
+                btn.onclick = () => selectScenarioAnswer(opt);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function selectScenarioAnswer(opt) {
+            const fb = document.getElementById('scenFeedback');
+            const fbTitle = document.getElementById('feedbackTitle');
+            const fbText = document.getElementById('feedbackText');
+
+            fb.classList.remove('hidden');
+            if (opt.isCorrect) {
+                fb.className = "p-5 rounded-xl border border-emerald-500/50 bg-emerald-950/80 space-y-3";
+                fbTitle.innerText = "Analisis Tepat! (HOTS Score High)";
+                fbTitle.className = "text-emerald-400 font-bold flex items-center gap-2";
+            } else {
+                fb.className = "p-5 rounded-xl border border-rose-500/50 bg-rose-950/80 space-y-3";
+                fbTitle.innerText = "Perlu Evaluasi Konsep";
+                fbTitle.className = "text-rose-400 font-bold flex items-center gap-2";
+            }
+            fbText.innerHTML = opt.feedback;
+        }
+
+        function resetCurrentScenario() {
+            loadScenario(currentScenarioId);
+        }
+
+        // ==========================================
+        // FASE 4: KUIS EVALUASI HOTS & REFLEKSI
+        // ==========================================
+        const quizQuestions = [
+            {
+                id: 1,
+                question: "Apabila harga tiket bioskop naik dari Rp 35.000 menjadi Rp 50.000, apakah yang terjadi pada Kurva Permintaan tiket bioskop tersebut?",
+                options: [
+                    "Seluruh Kurva Permintaan bergeser sejajar ke kanan.",
+                    "Seluruh Kurva Permintaan bergeser sejajar ke kiri.",
+                    "Terjadi pergerakan dari satu titik ke titik lain di sepanjang Kurva Permintaan yang sama.",
+                    "Kurva Penawaran otomatis berubah menjadi horizontal."
+                ],
+                correct: 2,
+                explanation: "Perubahan harga barang itu sendiri ($P$) HANYA menyebabkan pergerakan di sepanjang kurva (*movement along the curve*), bukan pergeseran kurva (*shift*)."
+            },
+            {
+                id: 2,
+                question: "Pemerintah menetapkan Kebijakan Harga Eceran Tertinggi (HET/Ceiling Price) minyak goreng di bawah harga ekuilibrium pasar. Dampak ekonomis yang paling logis adalah...",
+                options: [
+                    "Pasar mengalami Excess Supply (stok melimpah rugi).",
+                    "Terjadi Excess Demand (kelangkaan barang) karena permintaan melonjak tetapi produsen enggan menjual.",
+                    "Jumlah penawaran produsen meningkat drastis.",
+                    "Harga keseimbangan baru langsung tercipta secara otomatis tanpa kelangkaan."
+                ],
+                correct: 1,
+                explanation: "Harga batas atas (ceiling price) di bawah pasar menyebabkan Qd > Qs (Kelangkaan/Shortage), karena harga murah memicu permintaan tinggi namun produsen enggan memproduksi."
+            },
+            {
+                id: 3,
+                question: "Diketahui Fungsi Permintaan $Qd = 100 - 2P$ dan Fungsi Penawaran $Qs = -20 + 3P$. Berapakah Harga ($Pe$) dan Kuantitas ($Qe$) Keseimbangan Pasar?",
+                options: [
+                    "Pe = Rp 24, Qe = 52 unit",
+                    "Pe = Rp 20, Qe = 60 unit",
+                    "Pe = Rp 15, Qe = 70 unit",
+                    "Pe = Rp 30, Qe = 40 unit"
+                ],
+                correct: 0,
+                explanation: "Syarat Ekuilibrium: Qd = Qs $\rightarrow$ 100 - 2P = -20 + 3P $\rightarrow$ 120 = 5P $\rightarrow$ Pe = 24. Substitusi Pe=24: Qd = 100 - 2(24) = 52 unit."
+            },
+            {
+                id: 4,
+                question: "Kemajuan teknologi mesin cetak otomatis berhasil memotong biaya produksi buku pelajaran sebesar 30%. Pengaruhnya terhadap grafik keseimbangan pasar buku adalah...",
+                options: [
+                    "Kurva S bergeser ke Kanan $\rightarrow$ Pe Turun & Qe Naik.",
+                    "Kurva D bergeser ke Kiri $\rightarrow$ Pe Turun & Qe Turun.",
+                    "Kurva S bergeser ke Kiri $\rightarrow$ Pe Naik & Qe Turun.",
+                    "Kurva D bergeser ke Kanan $\rightarrow$ Pe Naik & Qe Naik."
+                ],
+                correct: 0,
+                explanation: "Teknologi efisien menurunkan biaya produksi, menggeser Kurva Penawaran (S) ke Kanan. Akibatnya harga pasar turun (Pe $\downarrow$) dan kuantitas transaksi bertambah (Qe $\uparrow$)."
+            },
+            {
+                id: 5,
+                question: "Pertalite dan Pertamax merupakan barang substitusi. Jika harga Pertamax naik drastis, bagaimana dampaknya pada Kurva Permintaan Pertalite?",
+                options: [
+                    "Permintaan Pertalite bergeser ke Kiri (turun).",
+                    "Permintaan Pertalite bergeser ke Kanan (naik).",
+                    "Tidak ada pengaruh sama sekali pada Pertalite.",
+                    "Kurva Penawaran Pertamax bergeser ke Kiri."
+                ],
+                correct: 1,
+                explanation: "Untuk barang substitusi (pengganti), kenaikan harga barang A akan mengalihkan konsumen ke barang B. Permintaan Pertalite naik (Kurva D Pertalite bergeser ke Kanan)."
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            quizQuestions.forEach((q, idx) => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-3";
+
+                let optsHTML = '';
+                q.options.forEach((opt, oIdx) => {
+                    optsHTML += `
+                        <label onclick="answerQuiz(${q.id}, ${oIdx})" id="q_${q.id}_opt_${oIdx}" 
+                               class="flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 cursor-pointer text-xs sm:text-sm font-medium text-slate-700 transition">
+                            <input type="radio" name="q_${q.id}" class="mt-0.5 accent-indigo-600">
+                            <span>${String.fromCharCode(65 + oIdx)}. ${opt}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex items-start gap-2.5">
+                        <span class="w-6 h-6 rounded-md bg-indigo-600 text-white font-bold flex items-center justify-center text-xs shrink-0">${idx + 1}</span>
+                        <h4 class="font-bold text-slate-800 text-xs sm:text-sm leading-snug">${q.question}</h4>
+                    </div>
+                    <div class="space-y-2 pl-8">
+                        ${optsHTML}
+                    </div>
+                    <div id="q_exp_${q.id}" class="hidden ml-8 p-3 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 leading-relaxed">
+                        <b>Penjelasan:</b> ${q.explanation}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function answerQuiz(qId, oIdx) {
+            quizAnswers[qId] = oIdx;
+            const qObj = quizQuestions.find(item => item.id === qId);
+
+            qObj.options.forEach((_, i) => {
+                const label = document.getElementById(`q_${qId}_opt_${i}`);
+                if (i === oIdx) {
+                    if (i === qObj.correct) {
+                        label.className = "flex items-start gap-3 p-3 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-xs sm:text-sm font-bold transition";
+                    } else {
+                        label.className = "flex items-start gap-3 p-3 rounded-lg border-2 border-rose-400 bg-rose-50 text-rose-900 text-xs sm:text-sm font-bold transition";
+                    }
+                } else if (i === qObj.correct) {
+                    label.className = "flex items-start gap-3 p-3 rounded-lg border border-emerald-300 bg-emerald-50/50 text-xs sm:text-sm text-slate-700 font-medium";
+                } else {
+                    label.className = "flex items-start gap-3 p-3 rounded-lg border border-slate-200 bg-white opacity-50 text-xs sm:text-sm font-medium";
+                }
+            });
+
+            document.getElementById(`q_exp_${qId}`).classList.remove('hidden');
+
+            // Calculate Score
+            let score = 0;
+            quizQuestions.forEach(q => {
+                if (quizAnswers[q.id] === q.correct) score += 20;
+            });
+            document.getElementById('quizScoreText').innerText = `${score} / 100`;
+        }
+
+        function copyReflection() {
+            const name = document.getElementById('studentName').value || 'Siswa SMAN 8 Sinjai';
+            const ref1 = document.getElementById('ref1').value || '-';
+            const ref2 = document.getElementById('ref2').value || '-';
+            const score = document.getElementById('quizScoreText').innerText;
+
+            const summaryText = 
+`========================================
+JURNAL REFLEKSI EKONOMI KELAS X
+SEKOLAH : SMAN 8 SINJAI
+GURU    : Reski Rahayu Nengsi, S.Pd.
+========================================
+Nama/Kelas         : ${name}
+Skor Evaluasi HOTS : ${score}
+
+[1. Pemahaman Berkesan]:
+${ref1}
+
+[2. Penerapan Keputusan Belanja]:
+${ref2}
+
+Tanggal Refleksi : ${new Date().toLocaleDateString('id-ID')}
+========================================`;
+
+            // Standard fallback copy to clipboard
+            const tempInput = document.createElement("textarea");
+            tempInput.value = summaryText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            const notify = document.getElementById('saveNotify');
+            notify.classList.remove('hidden');
+            setTimeout(() => notify.classList.add('hidden'), 3500);
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.onload = function() {
+            initMarketChart();
+            updateLabSimulation();
+            loadScenario(1);
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
